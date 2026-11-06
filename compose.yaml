@@ -10,7 +10,14 @@ x-realsense-env: &realsense-env
   REALSENSE_DEPTH_PROFILE: ${REALSENSE_DEPTH_PROFILE:-640,480,30}
 
 x-realsense-base: &realsense-base
-  image: container-registry.gitlab.cc-asp.fraunhofer.de/ipa326/ros_training_workspaces/docker_compose_ros2:jazzy-realsense-2026-06-11
+  image: realsense_docker:jazzy
+  build:
+    context: .
+    dockerfile: Dockerfile
+    args:
+      ROS_DISTRO: jazzy
+      USER_ID: ${ROS_USER_ID:-1001}
+      GROUP_ID: ${ROS_GROUP_ID:-1001}
   stdin_open: true
   tty: true
   network_mode: host

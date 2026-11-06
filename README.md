@@ -1,22 +1,29 @@
 # Embodied AI Camera Container
 
-This folder starts three Intel RealSense cameras from the image published in the Fraunhofer GitLab container registry.
+This folder starts three Intel RealSense cameras from an image built locally from the `Dockerfile` in this folder.
 
 Image:
 
 ```text
-container-registry.gitlab.cc-asp.fraunhofer.de/ipa326/ros_training_workspaces/docker_compose_ros2:jazzy-realsense-2026-06-11
+realsense_docker:jazzy
 ```
 
-## 1. Registry login
+## 1. Build the image
 
-If the image is private, log in first:
+The image runs as user `ros`. Its UID/GID default to `1001` and can be matched to your host user:
 
 ```bash
-docker login container-registry.gitlab.cc-asp.fraunhofer.de
+export ROS_USER_ID=$(id -u)
+export ROS_GROUP_ID=$(id -g)
 ```
 
-Use your GitLab username and a token with registry access.
+From this folder:
+
+```bash
+docker compose build
+```
+
+`docker compose up` also builds the image automatically if it does not exist yet. After changing the `Dockerfile`, rebuild with `docker compose build` or `docker compose up --build`.
 
 ## 2. Check camera serials
 
@@ -71,6 +78,12 @@ To run in the background:
 
 ```bash
 docker compose up -d
+```
+
+To rebuild the image before starting:
+
+```bash
+docker compose up --build
 ```
 
 ## 5. Start one camera
