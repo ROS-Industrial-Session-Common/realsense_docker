@@ -1,0 +1,23 @@
+# Local environment overrides
+.env
+*.env
+
+# Logs and runtime output
+*.log
+logs/
+
+# Python/cache clutter
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# ROS workspace outputs, in case this folder is used as a workspace later
+build/
+install/
+log/
+
+# Editor and OS metadata
+.vscode/
+.idea/
+*~
+.DS_Store

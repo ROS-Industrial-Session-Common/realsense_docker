@@ -1,0 +1,145 @@
+name: embodied-ai-camera-container
+
+x-realsense-env: &realsense-env
+  DISPLAY: ${DISPLAY}
+  QT_X11_NO_MITSHM: "1"
+  ROS_DOMAIN_ID: ${ROS_DOMAIN_ID:-0}
+  ROS_AUTOMATIC_DISCOVERY_RANGE: ${ROS_AUTOMATIC_DISCOVERY_RANGE:-SUBNET}
+  RMW_IMPLEMENTATION: ${RMW_IMPLEMENTATION:-rmw_cyclonedds_cpp}
+  REALSENSE_COLOR_PROFILE: ${REALSENSE_COLOR_PROFILE:-640,480,30}
+  REALSENSE_DEPTH_PROFILE: ${REALSENSE_DEPTH_PROFILE:-640,480,30}
+
+x-realsense-base: &realsense-base
+  image: container-registry.gitlab.cc-asp.fraunhofer.de/ipa326/ros_training_workspaces/docker_compose_ros2:jazzy-realsense-2026-06-11
+  stdin_open: true
+  tty: true
+  network_mode: host
+  ipc: host
+  user: ros
+  group_add:
+    - "${VIDEO_GID:-44}"
+  environment: *realsense-env
+  devices:
+    - /dev/dri:/dev/dri
+  volumes:
+    - /tmp/.X11-unix:/tmp/.X11-unix:rw
+    - /dev:/dev
+  device_cgroup_rules:
+    - 'c 81:* rmw'
+    - 'c 189:* rmw'
+
+services:
+  realsense_1:
+    <<: *realsense-base
+    container_name: realsense_1
+    environment:
+      <<: *realsense-env
+      REALSENSE_1_SERIAL: ${REALSENSE_1_SERIAL:-}
+    command:
+      - bash
+      - -c
+      - |
+        test -n "$${REALSENSE_1_SERIAL}" || { echo "REALSENSE_1_SERIAL is not set. Run: source set_camera_env.sh"; exit 2; }
+        echo "ROS_DOMAIN_ID=$${ROS_DOMAIN_ID}"
+        echo "RMW_IMPLEMENTATION=$${RMW_IMPLEMENTATION}"
+        echo "REALSENSE_1_SERIAL=$${REALSENSE_1_SERIAL}"
+        echo "REALSENSE_COLOR_PROFILE=$${REALSENSE_COLOR_PROFILE}"
+        echo "REALSENSE_DEPTH_PROFILE=$${REALSENSE_DEPTH_PROFILE}"
+        source /opt/ros/jazzy/setup.bash
+        ros2 launch realsense2_camera rs_launch.py \
+          serial_no:="$${REALSENSE_1_SERIAL}" \
+          camera_name:=camera_1 \
+          rgb_camera.color_profile:="$${REALSENSE_COLOR_PROFILE}" \
+          depth_module.depth_profile:="$${REALSENSE_DEPTH_PROFILE}" \
+          enable_color:=true \
+          enable_depth:=true \
+          enable_rgbd:=true \
+          enable_sync:=true \
+          align_depth.enable:=true
+
+  realsense_2:
+    <<: *realsense-base
+    container_name: realsense_2
+    environment:
+      <<: *realsense-env
+      REALSENSE_2_SERIAL: ${REALSENSE_2_SERIAL:-}
+    command:
+      - bash
+      - -c
+      - |
+        test -n "$${REALSENSE_2_SERIAL}" || { echo "REALSENSE_2_SERIAL is not set. Run: source set_camera_env.sh"; exit 2; }
+        echo "ROS_DOMAIN_ID=$${ROS_DOMAIN_ID}"
+        echo "RMW_IMPLEMENTATION=$${RMW_IMPLEMENTATION}"
+        echo "REALSENSE_2_SERIAL=$${REALSENSE_2_SERIAL}"
+        echo "REALSENSE_COLOR_PROFILE=$${REALSENSE_COLOR_PROFILE}"
+        echo "REALSENSE_DEPTH_PROFILE=$${REALSENSE_DEPTH_PROFILE}"
+        source /opt/ros/jazzy/setup.bash
+        ros2 launch realsense2_camera rs_launch.py \
+          serial_no:="$${REALSENSE_2_SERIAL}" \
+          camera_name:=camera_2 \
+          rgb_camera.color_profile:="$${REALSENSE_COLOR_PROFILE}" \
+          depth_module.depth_profile:="$${REALSENSE_DEPTH_PROFILE}" \
+          enable_color:=true \
+          enable_depth:=true \
+          enable_rgbd:=true \
+          enable_sync:=true \
+          align_depth.enable:=true
+
+  realsense_3:
+    <<: *realsense-base
+    container_name: realsense_3
+    environment:
+      <<: *realsense-env
+      REALSENSE_3_SERIAL: ${REALSENSE_3_SERIAL:-}
+    command:
+      - bash
+      - -c
+      - |
+        test -n "$${REALSENSE_3_SERIAL}" || { echo "REALSENSE_3_SERIAL is not set. Run: source set_camera_env.sh"; exit 2; }
+        echo "ROS_DOMAIN_ID=$${ROS_DOMAIN_ID}"
+        echo "RMW_IMPLEMENTATION=$${RMW_IMPLEMENTATION}"
+        echo "REALSENSE_3_SERIAL=$${REALSENSE_3_SERIAL}"
+        echo "REALSENSE_COLOR_PROFILE=$${REALSENSE_COLOR_PROFILE}"
+        echo "REALSENSE_DEPTH_PROFILE=$${REALSENSE_DEPTH_PROFILE}"
+        source /opt/ros/jazzy/setup.bash
+        ros2 launch realsense2_camera rs_launch.py \
+          serial_no:="$${REALSENSE_3_SERIAL}" \
+          camera_name:=camera_3 \
+          rgb_camera.color_profile:="$${REALSENSE_COLOR_PROFILE}" \
+          depth_module.depth_profile:="$${REALSENSE_DEPTH_PROFILE}" \
+          enable_color:=true \
+          enable_depth:=true \
+          enable_rgbd:=true \
+          enable_sync:=true \
+          align_depth.enable:=true
+
+  # realsense_2_static_tf:
+  #   <<: *realsense-base
+  #   container_name: realsense_2_static_tf
+  #   command:
+  #     - bash
+  #     - -c
+  #     - |
+  #       echo "Publishing static transform: base_link -> camera_2_link"
+  #       source /opt/ros/jazzy/setup.bash
+  #       ros2 run tf2_ros static_transform_publisher \
+  #          --x -0.146632 --y 0.922588 --z 0.668146 \
+  #          --qx 0.145830 --qy 0.173880 --qz -0.680934 --qw 0.696296 \
+  #         --frame-id base_link \
+  #         --child-frame-id camera_2_link
+
+  # realsense_3_static_tf:
+  #   <<: *realsense-base
+  #   container_name: realsense_3_static_tf
+  #   command:
+  #     - bash
+  #     - -c
+  #     - |
+  #       echo "Publishing static transform: base_link -> camera_3_link"
+  #       source /opt/ros/jazzy/setup.bash
+  #       ros2 run tf2_ros static_transform_publisher \
+  #         --x -0.570655 --y -0.302514 --z 1.097543 \
+  #         --qx -0.347795 --qy 0.369624 --qz 0.587607 --qw 0.630186 \
+  #         --frame-id base_link \
+  #         --child-frame-id camera_3_link
+
