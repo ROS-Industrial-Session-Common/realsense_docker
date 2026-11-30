@@ -6,6 +6,8 @@
 #   source set_camera_env.sh hd
 
 export VIDEO_GID="$(getent group video | cut -d: -f3)"
+export ROS_USER_ID="${ROS_USER_ID:-$(id -u)}"
+export ROS_GROUP_ID="${ROS_GROUP_ID:-$(id -g)}"
 export RMW_IMPLEMENTATION="${RMW_IMPLEMENTATION:-rmw_cyclonedds_cpp}"
 export ROS_DOMAIN_ID="${ROS_DOMAIN_ID:-0}"
 export ROS_AUTOMATIC_DISCOVERY_RANGE="${ROS_AUTOMATIC_DISCOVERY_RANGE:-SUBNET}"
@@ -32,6 +34,8 @@ case "${1:-vga}" in
 esac
 
 echo "VIDEO_GID=${VIDEO_GID}"
+echo "ROS_USER_ID=${ROS_USER_ID}"
+echo "ROS_GROUP_ID=${ROS_GROUP_ID}"
 echo "RMW_IMPLEMENTATION=${RMW_IMPLEMENTATION}"
 echo "ROS_DOMAIN_ID=${ROS_DOMAIN_ID}"
 echo "ROS_AUTOMATIC_DISCOVERY_RANGE=${ROS_AUTOMATIC_DISCOVERY_RANGE}"

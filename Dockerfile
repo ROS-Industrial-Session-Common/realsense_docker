@@ -22,7 +22,6 @@ SHELL ["/bin/bash", "-c"]
 ############################
 RUN apt-get update \
     && apt-get install -y --no-install-recommends \
-        sudo \
         nano \
         vim \
         less \
@@ -40,7 +39,7 @@ RUN apt-get update \
     && update-locale LANG=en_US.UTF-8
 
 ############################
-# ROS user with passwordless sudo
+# ROS user (no sudo: the container never runs as root)
 ############################
 RUN if ! getent group "${ROS_USER}" >/dev/null 2>&1; then \
       groupadd --gid "${GROUP_ID}" "${ROS_USER}"; \
@@ -48,9 +47,7 @@ RUN if ! getent group "${ROS_USER}" >/dev/null 2>&1; then \
     && if ! id -u "${ROS_USER}" >/dev/null 2>&1; then \
       useradd --uid "${USER_ID}" --gid "${GROUP_ID}" --create-home --shell /bin/bash "${ROS_USER}"; \
     fi \
-    && install -d -o "${ROS_USER}" -g "${ROS_USER}" /home/"${ROS_USER}"/.config \
-    && echo "${ROS_USER} ALL=(root) NOPASSWD:ALL" >/etc/sudoers.d/"${ROS_USER}" \
-    && chmod 0440 /etc/sudoers.d/"${ROS_USER}"
+    && install -d -o "${ROS_USER}" -g "${ROS_USER}" /home/"${ROS_USER}"/.config
 
 ############################
 # RealSense
@@ -88,19 +85,19 @@ fi
 source /opt/ros/$ROS_DISTRO/setup.bash
 EOF
 
-COPY --chmod=755 <<'EOF' /entrypoint.sh
-#!/bin/bash
-
-set -e
-
-echo "Provided arguments: $*"
-
-exec "$@"
-EOF
-
 RUN install -d -o "${ROS_USER}" -g "${ROS_USER}" "${WS_DIR}" "${WS_DIR}/src"
+
+############################
+# Usable by any UID
+############################
+# The container never runs as root: compose sets `user: UID:GID` at runtime.
+# Make the ros home writable for whatever UID that is, and point HOME/ROS_HOME
+# there explicitly (a UID without a passwd entry would otherwise get HOME=/).
+RUN chmod -R a+rwX /home/${ROS_USER}
+ENV HOME=/home/${ROS_USER} \
+    ROS_HOME=/home/${ROS_USER}/.ros
 
 USER ${ROS_USER}
 WORKDIR ${WS_DIR}/src
-ENTRYPOINT ["/bin/bash", "/entrypoint.sh"]
+# Entrypoint inherited from the ros base image (/ros_entrypoint.sh): sources ROS, then exec "$@".
 CMD ["bash"]

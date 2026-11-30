@@ -16,13 +16,15 @@ x-realsense-base: &realsense-base
     dockerfile: Dockerfile
     args:
       ROS_DISTRO: jazzy
-      USER_ID: ${ROS_USER_ID:-1001}
-      GROUP_ID: ${ROS_GROUP_ID:-1001}
   stdin_open: true
   tty: true
   network_mode: host
   ipc: host
-  user: ros
+  # Run as the host user, never as root (export ROS_USER_ID/ROS_GROUP_ID via set_camera_env.sh)
+  user: "${ROS_USER_ID:-1001}:${ROS_GROUP_ID:-1001}"
+  # Never gain privileges later (blocks sudo and other setuid binaries)
+  security_opt:
+    - no-new-privileges:true
   group_add:
     - "${VIDEO_GID:-44}"
   environment: *realsense-env

@@ -10,12 +10,14 @@ realsense_docker:jazzy
 
 ## 1. Build the image
 
-The image runs as user `ros`. Its UID/GID default to `1001` and can be matched to your host user:
+The container never runs as root. Compose starts it directly as your host user via `user: "${ROS_USER_ID}:${ROS_GROUP_ID}"` (default `1001:1001`); `source set_camera_env.sh` exports both from `id -u`/`id -g`, or set them yourself:
 
 ```bash
 export ROS_USER_ID=$(id -u)
 export ROS_GROUP_ID=$(id -g)
 ```
+
+The image works for any UID: `/home/ros` is writable by everyone and `HOME`/`ROS_HOME` point there. UID `1001` shows up as `ros` and `1000` as the base image's `ubuntu` user; any other UID works the same but the shell prompt shows `I have no name!` (cosmetic only, the UID has no entry in the image's `/etc/passwd`). `docker compose exec realsense_1 bash` also runs as your user.
 
 From this folder:
 
