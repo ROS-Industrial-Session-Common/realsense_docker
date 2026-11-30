@@ -1,4 +1,4 @@
-# Embodied AI Camera Container
+# Realsense Docker
 
 This folder starts three Intel RealSense cameras from an image built locally from the `Dockerfile` in this folder.
 
