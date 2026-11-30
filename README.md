@@ -39,6 +39,7 @@ Current configured cameras:
 camera_1 -> Intel RealSense D435  -> 236522071516
 camera_2 -> Intel RealSense D435I -> 419522073259
 camera_3 -> Intel RealSense D435I -> 346122070507
+camera_4 _> RealSense D435I -> 117322070913
 ```
 
 The RealSense ROS wrapper expects the serial values with a leading underscore:
