@@ -10,7 +10,7 @@ x-realsense-env: &realsense-env
   REALSENSE_DEPTH_PROFILE: ${REALSENSE_DEPTH_PROFILE:-640,480,30}
 
 x-realsense-base: &realsense-base
-  image: realsense_docker:jazzy
+  image: ghcr.io/ros-industrial-session-common/realsense_docker:jazzy
   build:
     context: .
     dockerfile: Dockerfile
@@ -64,7 +64,8 @@ services:
           enable_depth:=true \
           enable_rgbd:=true \
           enable_sync:=true \
-          align_depth.enable:=true
+          align_depth.enable:=true \
+          pointcloud.enable:=true
 
   realsense_2:
     <<: *realsense-base
@@ -92,7 +93,8 @@ services:
           enable_depth:=true \
           enable_rgbd:=true \
           enable_sync:=true \
-          align_depth.enable:=true
+          align_depth.enable:=true \
+          pointcloud.enable:=true
 
   realsense_3:
     <<: *realsense-base
@@ -120,7 +122,8 @@ services:
           enable_depth:=true \
           enable_rgbd:=true \
           enable_sync:=true \
-          align_depth.enable:=true
+          align_depth.enable:=true \
+          pointcloud.enable:=true
 
   # realsense_2_static_tf:
   #   <<: *realsense-base
